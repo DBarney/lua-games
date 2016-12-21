@@ -1,6 +1,8 @@
 local Planet = {
 	x = 0,
-	y = 0
+	y = 0,
+	
+	landed = false
 }
 
 function Planet:update(dx,dy)

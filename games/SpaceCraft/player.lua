@@ -13,9 +13,14 @@ local Player = {
 	rotation = 0,
 	dx = 0,
 	dy = 0,
-	health = 5,
+	currentFuel = 1000,
+	maxFuel = 1000,
+	currentShield = 5,
+	maxShield = 5,
+	currentArmor = 2,
+	maxArmor = 2,
 
-	sheildFlash = 0
+	shieldFlash = 0
 }
 
 function Player:rotate(rotate)
@@ -31,12 +36,17 @@ function Player:update(dt, isAccelerating)
 	if self.state == "dead" then
 		return 0,0
 	end
-	if isAccelerating then
+	if isAccelerating and self.currentFuel > 0 then
+		self.currentFuel = self.currentFuel - dt * 10
 		self.state = "accelerating"
 		self.dx = self.dx + self.impluse * dt * math.sin(-self.rotation)
 		self.dy = self.dy + self.impluse * dt * math.cos(-self.rotation)
 	else
 		self.state = "idle"
+	end
+	if self.currentShield < self.maxShield and self.currentFuel > 0 and self.shieldFlash < 0.25 then
+		self.currentFuel = self.currentFuel - dt * 15
+		self.currentShield = self.currentShield + dt
 	end
 
 	for i,bullet in pairs(self.bullets) do
@@ -48,7 +58,7 @@ function Player:update(dt, isAccelerating)
 		end
 	end
 
-	self.sheildFlash = math.max(self.sheildFlash - dt, 0)
+	self.shieldFlash = math.max(self.shieldFlash - dt, 0)
 
 	return -self.dx, -self.dy
 end
@@ -74,10 +84,16 @@ function Player:check(dt, ...)
 	for _, object in pairs(objects) do
 		local obj = object:checkHit(self.x, self.y, 30, true)
 		if obj ~= nil then
-			self.health = self.health - 1
-			if self.health == 0 then
-				self.state = "dead"
-				return
+			local dx = obj.dx * dt - self.dx
+			local dy = obj.dy * dt - self.dy
+			local damage = math.sqrt(dx * dx + dy * dy)
+			self.currentShield = self.currentShield - damage
+			if self.currentShield <= 0 then
+				self.currentArmor = self.currentArmor - damage
+				if self.currentArmor <= 0 then
+					self.state = "dead"
+					return
+				end
 			end
 			-- mode backwards
 			self.x = self.x - self.dx
@@ -88,7 +104,7 @@ function Player:check(dt, ...)
 			-- change velocity of both
 			obj.dx, self.dx = self.dx, obj.dx * dt
 			obj.dy, self.dy = self.dy, obj.dy * dt
-			self.sheildFlash = 1
+			self.shieldFlash = 1
 
 		end
 	end
@@ -109,12 +125,25 @@ function Player:fire()
 	}
 end
 
-function Player:draw(debug)
+function Player:shield()
+	return math.max(self.currentShield, 0) / self.maxShield
+end
+
+function Player:fuel()
+	return math.max(self.currentFuel, 0) / self.maxFuel
+end
+
+function Player:armor()
+	return math.max(self.currentArmor, 0) / self.maxArmor
+end
+
+function Player:draw(debug, width, height)
 	if self.state == "dead" then
 		love.graphics.setColor(255,0,0)
 		love.graphics.print("You died.", self.x, self.y)
 		return
 	end
+	love.graphics.push()
 	for _, bullet in pairs(self.bullets) do
 		love.graphics.setColor(unpack(bullet.color))
 		love.graphics.line(bullet.x, bullet.y, bullet.x + bullet.dx, bullet.y + bullet.dy)
@@ -126,20 +155,21 @@ function Player:draw(debug)
 	love.graphics.rotate(self.rotation)
 	love.graphics.setColor(255,0,255)
 	love.graphics.polygon('line', -15, -15, 15, -15, 0, 15)
-	if self.sheildFlash * 255 > 150 then
-		love.graphics.setColor(0,0, self.sheildFlash * 255)
+	if self.shieldFlash * 255 > 150 then
+		love.graphics.setColor(0,0, self.shieldFlash * 255)
 		love.graphics.circle('line', 0, 0, 23)
 	end
 	if self.state == "accelerating" then
 		love.graphics.setColor(255,0,0)
 		love.graphics.polygon('line', -4, -15, 4, -15, 6 * love.math.random() -3, -27 + 3 * love.math.random())
 	end
+	love.graphics.pop()
 end
 
 function Player:debug(info)
 	info.rotation = self.rotation
 	info.itemCount = #self.items
-	info.sheilds = self.sheildFlash
+	info.shields = self.shieldFlash
 end
 
 

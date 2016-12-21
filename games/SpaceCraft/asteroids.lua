@@ -62,21 +62,25 @@ function Asteroids:checkHit(x, y, diameter, remove)
 	end
 end
 
+function Asteroids:clear()
+	self.asteroids = {}
+end
+
 function Asteroids:newAsteroid(x, y, id)
 	if id == 0 then
 		return
 	end
 	id = id or math.floor(love.math.random() * 3 + 1)
-	x = x or 10 + love.math.random() * (love.graphics.getWidth() - 20) - love.graphics.getWidth()/2
-	y = y or 10 + love.math.random() * (love.graphics.getHeight() - 20) - love.graphics.getHeight()/2
+	x = x or (love.math.random() - 0.5) * love.graphics.getWidth() * 10
+	y = y or (love.math.random() - 0.5) * love.graphics.getHeight() * 10
 	local type = asteroidTypes[id]
 	self.asteroids[#self.asteroids + 1] = {
 		color = {255,255,255},
 		type = type,
 		x = x,
 		y = y,
-		dx = (love.math.random() - 0.5) * 30,
-		dy = (love.math.random() - 0.5) * 30,
+		dx = (love.math.random() - 0.5) * 100,
+		dy = (love.math.random() - 0.5) * 100,
 		hitCount = 0,
 		hitTimer = 0
 	}

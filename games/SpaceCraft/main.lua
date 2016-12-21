@@ -1,25 +1,21 @@
 local Asteroids = require("asteroids")
 local Player = require("player")
 local Items = require("items")
-local Enemies = require("enemies")
 local StarField = require("star_field")
-local Shop = require("shop")
 local Planet = require("planet")
-local Map = require("map")
-local HUD = require("hud")
 
-local debug = true
-local enableMap = true
+local Screen = require("views.screen")
+
+local debug = false
+local fullscreen = false
 local debugInfo = {}
 
 local paused = false
 function love.load()
-	for i=0,4 do
+	for i=0,100 do
 		Asteroids:newAsteroid()
 	end
-	StarField:init(20)
-	Shop:init(Player)
-	Map:init(Planet, Asteroids, Player)
+	StarField:init(20, 1000, 1000)
 end
 
 function love.update(dt)
@@ -55,48 +51,52 @@ end
 function love.keypressed(key)
 	if key == '`' then
 		debug = not debug
-	end
-	if key == 'p' then
+	elseif key == 'f' then
+		fullscreen = not fullscreen
+		love.window.setFullscreen(fullscreen, "desktop")
+	elseif key == 'p' and not Planet.landed then
 		paused = not paused
 		return
+	elseif key == 'escape' and Planet.landed then
+		paused = false
+		Planet.landed = false
+		for i=0,100 do
+			Asteroids:newAsteroid()
+		end
 	end
 
 	if paused then
+		if Planet.landed then
+			if key == 'g' then
+				Screen.View.Landed:purchase()
+			end
+		end
 
 	else
 		if key == 'space' then
 			Player:fire()
+		elseif key == 'l' then
+			local dx = Planet.x - Player.x
+			local dy = Planet.y - Player.y
+			local distance = math.sqrt(dx * dx + dy * dy)
+			if distance < 500 and math.sqrt(Player.dx * Player.dx + Player.dy * Player.dy) < 0.5 then
+				paused = true
+				Planet.landed = true
+				Planet.x = 0
+				Planet.y = 0
+				Player.dx = 0
+				Player.dy = 0
+				Asteroids:clear()
+				Items:clear()
+			end
+			--land on the planet if it is close enough
+		elseif key == "tab" then
+			Map:selectNext()
+			--select next thing
 		end
 	end
 end
 
 function love.draw()
-
-	local width = love.graphics.getWidth()
-	local height = love.graphics.getHeight()
-	love.graphics.push()
-	love.graphics.translate(width/2, height/2)
-	StarField:draw()
-	Planet:draw()
-	Asteroids:draw(debug)
-	Items:draw(debug)
-	Player:draw(debug)
-	love.graphics.pop()
-	HUD:draw(width, height, Player, Map)
-
-	if paused then
-		love.graphics.setColor(255,255,255)
-		love.graphics.print("PAUSED", 100, 100)
-	end
-
-	if debug then
-		love.graphics.setColor(255,255,255)
-		debugInfo["FPS"] = love.timer.getFPS()
-		local count = 1
-		for key, value in pairs(debugInfo) do
-
-			love.graphics.print(key .. ": " .. value, 10, count*20)
-			count = count + 1
-		end
-	end
+	Screen:draw(love.graphics.getWidth(), love.graphics.getHeight(), debug, debugInfo)
 end

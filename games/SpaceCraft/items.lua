@@ -23,6 +23,10 @@ function Items:checkHit(x, y, diameter, remove)
 	end
 end
 
+function Items:clear()
+	self.items = {}
+end
+
 function Items:newItem(x, y)
 	self.items[#self.items + 1] = {
 		x = x,

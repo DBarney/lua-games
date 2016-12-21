@@ -20,6 +20,10 @@ function Enemies:checkHit(x, y)
 	end
 end
 
+function Enemies:clear()
+	self.enemies = {}
+end
+
 function Enemies:newEnemy(x, y)
 
 end
