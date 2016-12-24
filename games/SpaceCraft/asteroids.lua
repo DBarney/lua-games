@@ -5,94 +5,72 @@ local Asteroids = {
 
 local asteroidTypes = {
 	{
-		next = 0,
-		sides = 7,
-		diameter = 7,
-		health = 4,
-		childrenCount = 0,
-		itemRate = 0.2
+		name = "rocky",
+		color = {255,0,0},
 	},
 	{
-		next = 1,
-		sides = 13,
-		diameter = 17,
-		health = 5,
-		childrenCount = 3,
-		itemRate = 0.3
+		name = "frozen",
+		color = {0,0,255},
 	},
 	{
-		next = 2,
-		sides = 13,
-		diameter = 27,
-		health = 9,
-		childrenCount = 2,
-		itemRate = 0.4
-	}
+		name = "metallic",
+		color = {255,255,255},
+	},
 }
 
 function Asteroids:update(dt, dx, dy)
-	for _, asteroid in pairs(self.asteroids) do
-		asteroid.x = asteroid.x + asteroid.dx * dt + dx
-		asteroid.y = asteroid.y + asteroid.dy * dt + dy
-		asteroid.hitTimer = asteroid.hitTimer - dt
-	end
-end
-
-function Asteroids:checkHit(x, y, diameter, remove)
-	diameter = diamerer or 0
-	for j, asteroid in pairs(self.asteroids) do
-		local dx = asteroid.x - x
-		local dy = asteroid.y - y
-		if math.sqrt(dx * dx + dy * dy) < asteroid.type.diameter then
-			asteroid.hitTimer = .5
-			if remove == true then
-				asteroid.hitCount = asteroid.hitCount + 1
-				if asteroid.hitCount == asteroid.type.health then
-					if love.math.random() > asteroid.type.itemRate then
-						Items:newItem(asteroid.x, asteroid.y)
-					end
-					self.asteroids[j] = nil
-					for i=0,asteroid.type.childrenCount do
-						self:newAsteroid(asteroid.x, asteroid.y, asteroid.type.next)
-					end
-				end
-			end
-			return asteroid
+	for i, asteroid in pairs(self.asteroids) do
+		asteroid.x = asteroid.x + dx + asteroid.dx * dt
+		asteroid.y = asteroid.y + dy + asteroid.dy * dt
+		if asteroid.cargo[asteroid.type.name] == 0 then
+			self.asteroids[i] = nil
 		end
 	end
 end
 
-function Asteroids:clear()
-	self.asteroids = {}
-end
-
-function Asteroids:newAsteroid(x, y, id)
-	if id == 0 then
-		return
-	end
-	id = id or math.floor(love.math.random() * 3 + 1)
-	x = x or (love.math.random() - 0.5) * love.graphics.getWidth() * 10
-	y = y or (love.math.random() - 0.5) * love.graphics.getHeight() * 10
+function Asteroids:newAsteroid()
+	id = math.floor(love.math.random() * 3 + 1)
+	x = (love.math.random() - 0.5) * love.graphics.getWidth() * 10
+	y = (love.math.random() - 0.5) * love.graphics.getHeight() * 10
 	local type = asteroidTypes[id]
-	self.asteroids[#self.asteroids + 1] = {
-		color = {255,255,255},
+	local asteroid = {
 		type = type,
+		cargo = {},
 		x = x,
 		y = y,
-		dx = (love.math.random() - 0.5) * 100,
-		dy = (love.math.random() - 0.5) * 100,
-		hitCount = 0,
-		hitTimer = 0
+		dx = (love.math.random() - 0.5),
+		dy = (love.math.random() - 0.5)
 	}
+	asteroid.cargo[type.name] = love.math.random() * 2000
+	self.asteroids[#self.asteroids + 1] = asteroid
+end
+
+function Asteroids:nearest(x, y)
+	x = x or 0
+	y = y or 0
+	local found
+	local distance
+	for _, asteroid in pairs(self.asteroids) do
+		local dx = asteroid.x - x
+		local dy = asteroid.y - y
+		local check = math.sqrt(dx*dx + dy*dy)
+		if check < (distance or check + 1) then
+			distance = check
+			found = asteroid
+		end
+	end
+	return found
 end
 
 function Asteroids:draw(debug, alpha)
 	for i, asteroid in pairs(self.asteroids) do
-		local r, g, b = unpack(asteroid.color)
-		love.graphics.setColor(r, g - asteroid.hitTimer * 200, b - asteroid.hitTimer * 200, alpha)
-		love.graphics.circle('line', asteroid.x, asteroid.y, asteroid.type.diameter, asteroid.type.sides)
+		love.graphics.setColor(asteroid.type.color)
+		local diameter = asteroid.cargo[asteroid.type.name] / 60
+		local sides = math.max(diameter / 3,5)
+		love.graphics.circle('line', asteroid.x, asteroid.y, diameter, sides)
 		if debug then
 			love.graphics.print("x:".. string.format("%.1f", asteroid.x).. " y:".. string.format("%.1f", asteroid.y), asteroid.x, asteroid.y)
+			love.graphics.print("weight:" .. asteroid.cargo[asteroid.type.name], asteroid.x, asteroid.y + 10)
 		end
 	end
 end

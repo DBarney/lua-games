@@ -2,11 +2,13 @@ local Asteroids = require("asteroids")
 local Player = require("player")
 local Items = require("items")
 local StarField = require("star_field")
-local Planet = require("planet")
+-- local Base = require("base")
+local Base = require("base.base")
+local Dispatch = require("dispatch.dispatch")
 
 local Screen = require("views.screen")
 
-local debug = false
+local debug = true
 local fullscreen = false
 local debugInfo = {}
 
@@ -16,6 +18,8 @@ function love.load()
 		Asteroids:newAsteroid()
 	end
 	StarField:init(20, 1000, 1000)
+	-- Base:reCalculateUsage()
+	Base:calculateFlow()
 end
 
 function love.update(dt)
@@ -39,61 +43,45 @@ function love.update(dt)
 	debugInfo.dx = dx
 	debugInfo.dy = dy
 	StarField:update(dx, dy)
-	Planet:update(dx, dy)
-	Items:update(dt, dx, dy)
+	Base:update(dt, dx, dy)
 	Asteroids:update(dt, dx, dy)
+	-- Dispatch:update(dt, dx, dy)
 
-	Player:pickup(Items)
-	Player:check(dt, Asteroids, Enemies, Items)
+	-- Player:pickup(Items)
+	if love.keyboard.isDown('f') then
+		Player:mine(dt, Asteroids)
+	end
+	-- Player:check(dt, Asteroids, Enemies)
 	Player:debug(debugInfo)
 end
 
 function love.keypressed(key)
 	if key == '`' then
 		debug = not debug
-	elseif key == 'f' then
+	elseif key == '\\' then
 		fullscreen = not fullscreen
 		love.window.setFullscreen(fullscreen, "desktop")
-	elseif key == 'p' and not Planet.landed then
+	elseif key == 'p' then
 		paused = not paused
 		return
-	elseif key == 'escape' and Planet.landed then
-		paused = false
-		Planet.landed = false
-		for i=0,100 do
-			Asteroids:newAsteroid()
-		end
-	end
-
-	if paused then
-		if Planet.landed then
-			if key == 'g' then
-				Screen.View.Landed:purchase()
-			end
-		end
-
-	else
-		if key == 'space' then
-			Player:fire()
-		elseif key == 'l' then
-			local dx = Planet.x - Player.x
-			local dy = Planet.y - Player.y
-			local distance = math.sqrt(dx * dx + dy * dy)
-			if distance < 500 and math.sqrt(Player.dx * Player.dx + Player.dy * Player.dy) < 0.5 then
-				paused = true
-				Planet.landed = true
-				Planet.x = 0
-				Planet.y = 0
-				Player.dx = 0
-				Player.dy = 0
-				Asteroids:clear()
-				Items:clear()
-			end
-			--land on the planet if it is close enough
-		elseif key == "tab" then
-			Map:selectNext()
-			--select next thing
-		end
+	elseif key == 's' then
+		Player.dx = 0
+		Player.dy = 0
+	-- elseif key == 'd' then
+	-- 	local dx = Player.x - Base.x
+	-- 	local dy = Player.y - Base.y
+	-- 	if math.sqrt(dx * dx + dy * dy) < 100 then
+	-- 		for name,value in pairs(Player.cargo) do
+	-- 			Base.cargo[name] = (Base.cargo[name] or 0) + value
+	-- 		end
+	-- 		Player.cargo = {}
+	-- 	end
+	-- elseif key == '1' then
+	-- 	Dispatch:newJob("mine", {Asteroid = Asteroids:nearest(Player.x, Player.y), Base = Base})
+	-- elseif key == '2' then
+	-- 	Base:build("worker")
+	-- elseif key == '3' then
+	-- 	Base:build("solar panel")
 	end
 end
 
