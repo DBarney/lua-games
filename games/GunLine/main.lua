@@ -1,5 +1,8 @@
 local bullets = {}
 
+function love.load()
+	love.window.setFullscreen(true, "desktop")
+end
 function love.mousepressed(x, y, button, istouch)
 	local width = love.graphics.getWidth()
 	local height = love.graphics.getHeight()

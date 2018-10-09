@@ -10,5 +10,5 @@ return {
 	storage = {
 		energy = 100
 	},
-	show = {}
+	center = {5.5, 10},
 }

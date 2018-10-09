@@ -1,0 +1,39 @@
+@tile_set = over-world
+@start-tile = @
+@turtle-tile = t
+@pipe-tile = p
+@powerup-mushroom = m
+@coin-block = ^
+@coin = c
+
+-- this is a copy of a mario level
+-- everything is done vertically as it is easier to view and create that way
+
+
+####
+##
+##
+## @
+##
+##  ^
+##  m
+##  ^
+##  #
+##
+####
+##t
+##
+##c
+##pp
+ 
+##
+###
+####
+#####
+######
+##
+##
+###------>
+##
+##
+##

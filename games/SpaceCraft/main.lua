@@ -19,7 +19,6 @@ function love.load()
 	end
 	StarField:init(20, 1000, 1000)
 	-- Base:reCalculateUsage()
-	Base:calculateFlow()
 end
 
 function love.update(dt)
@@ -67,17 +66,17 @@ function love.keypressed(key)
 	elseif key == 's' then
 		Player.dx = 0
 		Player.dy = 0
-	-- elseif key == 'd' then
-	-- 	local dx = Player.x - Base.x
-	-- 	local dy = Player.y - Base.y
-	-- 	if math.sqrt(dx * dx + dy * dy) < 100 then
-	-- 		for name,value in pairs(Player.cargo) do
-	-- 			Base.cargo[name] = (Base.cargo[name] or 0) + value
-	-- 		end
-	-- 		Player.cargo = {}
-	-- 	end
-	-- elseif key == '1' then
-	-- 	Dispatch:newJob("mine", {Asteroid = Asteroids:nearest(Player.x, Player.y), Base = Base})
+	elseif key == 'd' then
+		local dx = Player.x - Base.x
+		local dy = Player.y - Base.y
+		if math.sqrt(dx * dx + dy * dy) < 100 then
+			for name,value in pairs(Player.cargo) do
+				Base.current[name] = (Base.current[name] or 0) + value
+			end
+			Player.cargo = {}
+		end
+	elseif key == '1' then
+		Dispatch:newJob("mine", {Asteroid = Asteroids:nearest(Player.x, Player.y), Base = Base})
 	-- elseif key == '2' then
 	-- 	Base:build("worker")
 	-- elseif key == '3' then

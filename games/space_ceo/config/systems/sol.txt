@@ -1,0 +1,31 @@
+## this is the basic sol system used as an example of what the system can do
+@sol
+- radius:696392000km
+- distance:0km
+- speed:0km
+
+@mercury
+- radius:2439.7km
+- speed:170505km
+- distance:70000000km
+
+@venus
+- radius:3389.5km
+- speed:126072km
+- distance:107477000km
+
+@earth
+- radius:6378.1km
+- speed:107200km
+- distance:147095000km
+
+@moon
+- radius:1737.1km
+- distance:385km
+- speed:1000km
+- orbit_around:earth
+
+@mars
+- radius:3389.5km
+- speed:86430km
+- distance:206700000km

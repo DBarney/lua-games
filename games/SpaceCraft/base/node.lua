@@ -41,34 +41,19 @@ end
 
 function Node:draw(debug)
 	love.graphics.push()
-	love.graphics.rotate(math.pi)
+	-- interesting. you have to draw complete white to draw an image.
+	love.graphics.setColor(255, 255, 255)
+	love.graphics.draw(self.kind.image, self.x, self.y, nil, nil, nil, self.kind.center[1], self.kind.center[2])
 	love.graphics.setColor(0, 0, 255)
-	love.graphics.circle('line', self.x, self.y, 25)
-	love.graphics.print(self.kind.description:sub(1,1),0,0)
-	local count = 0
-	for _,key in pairs(self.kind.show) do
-		local percent = self:level(key)
-		love.graphics.setColor(255 - 255 * percent, 255 * percent, 0)
-		love.graphics.arc('line', 'open', 0, 0, 23 - count * 2, 0, 2 * math.pi * percent)
-		count = count + 1
-	end
-	local count = self.maxChildren
-	if self.parent ~= nil then
-		count = count + 1
-	end
-	love.graphics.setColor(0, 0, 255)
-	for i=1, count do
-		love.graphics.rotate(2 * math.pi/count)
-		if debug then
-			love.graphics.line(self.x, self.y, 0, 50)
-		end
-		love.graphics.push()
-		love.graphics.translate(0,50)
-		local child = self.children[i]
-		if child ~= nil then
+	for i, child in pairs(self.children) do
+		local location = self.kind.children[i]
+		if location ~= nil then
+			love.graphics.push()
+			love.graphics.translate(location[1] - self.kind.center[1], location[2] - self.kind.center[2])
+			love.graphics.rotate(location[3])
 			child:draw(debug)
+			love.graphics.pop()
 		end
-		love.graphics.pop()
 	end
 	love.graphics.pop()
 end

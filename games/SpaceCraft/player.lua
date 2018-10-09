@@ -63,8 +63,8 @@ function Player:mine(dt, Asteroids)
 		if math.abs(asteroid.x) < 100 and math.abs(asteroid.y) < 100 then
 			self.mines[#self.mines + 1] = asteroid
 			self.cargo[asteroid.type.name] = (self.cargo[asteroid.type.name] or 0) + dt
-			asteroid.weight = asteroid.weight - dt
-			if asteroid.weight < 0 then
+			asteroid.cargo[asteroid.type.name] = asteroid.cargo[asteroid.type.name] - dt
+			if asteroid.cargo[asteroid.type.name] < 0 then
 				Asteroids.asteroids[i] = nil
 			end
 		end
